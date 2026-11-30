@@ -85,6 +85,16 @@ spec:
         medium: Memory
         sizeLimit: 2Gi
 
+    volumes:
+      - name: jellyfin-recordings
+        hostPath:
+          path: ${MEDIA_PATH}/jellyfin-recordings
+          type: DirectoryOrCreate
+
+    volumeMounts:
+      - name: jellyfin-recordings
+        mountPath: /media/jellyfin-recordings
+
     resources:
       requests:
         cpu: "500m"
