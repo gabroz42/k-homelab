@@ -60,10 +60,10 @@ kubeconform:
   extends: .on_flux_changes
   image: alpine/k8s:1.37.2
   variables:
-    FLATE_VERSION: "0.8.0"
+    FLATE_VERSION: "0.6.5"
     KUBERNETES_MEMORY_REQUEST: 1Gi
     KUBERNETES_MEMORY_LIMIT: 3Gi
-    FLATE_SHA256: 76940fb6ff060e09a40e1a835fc9c5cd24e18fdd29e4e79382852821e0ac01c2
+    FLATE_SHA256: 37eb0cd91a6752340754375743aa616c263cd8367ce594abd42ee955e1ec0099
   before_script:
     - |
       set -eu
@@ -77,6 +77,9 @@ kubeconform:
       tar -xzf "$tarball" -C "$TOOLS_BIN" flate
       cd "$CI_PROJECT_DIR"
       flate --version
+      # apps/centralino/site/ is filled by Flux from server/centralino (GitRepository
+      # include); flate renders the centralino source from this tree, so stand in for it
+      mkdir -p apps/centralino/site && touch apps/centralino/site/centralino.html
 
 renovate-config:
   image: ghcr.io/renovatebot/renovate:44.264.1
@@ -100,8 +103,11 @@ flate-diff:
     GIT_DEPTH: "0"
   script:
     - git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    # Baseline tree made here instead of --base, so it gets the same centralino page
+    # stand-in as the working tree (see .flate)
     - git worktree add --detach /tmp/flate-base "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
-    - timeout 600 flate diff all --path . --path-orig /tmp/flate-base | tee flate-diff.txt
+    - mkdir -p /tmp/flate-base/apps/centralino/site && touch /tmp/flate-base/apps/centralino/site/centralino.html
+    - flate diff all --path . --path-orig /tmp/flate-base | tee flate-diff.txt
   artifacts:
     expose_as: flate diff
     paths:
