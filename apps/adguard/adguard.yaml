@@ -162,6 +162,8 @@ kind: Ingress
 metadata:
   name: adguardhome-internal
   namespace: adguard
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: adguard-authentik-forward-auth@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:

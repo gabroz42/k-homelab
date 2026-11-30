@@ -81,6 +81,7 @@ metadata:
   namespace: music
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.middlewares: music-authentik-forward-auth@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:
