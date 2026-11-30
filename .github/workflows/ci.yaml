@@ -66,6 +66,7 @@ jobs:
       - uses: home-operations/flate/action@main
         with:
           base: ""
+          version: "0.8.0"
 
       - name: Stub centralino page
         run: mkdir -p apps/centralino/site && touch apps/centralino/site/centralino.html
