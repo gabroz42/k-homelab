@@ -77,9 +77,6 @@ kubeconform:
       tar -xzf "$tarball" -C "$TOOLS_BIN" flate
       cd "$CI_PROJECT_DIR"
       flate --version
-      # apps/centralino/site/ is filled by Flux from server/centralino (GitRepository
-      # include); flate renders the centralino source from this tree, so stand in for it
-      mkdir -p apps/centralino/site && touch apps/centralino/site/centralino.html
 
 renovate-config:
   image: ghcr.io/renovatebot/renovate:44.264.1
@@ -103,11 +100,7 @@ flate-diff:
     GIT_DEPTH: "0"
   script:
     - git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
-    # Baseline tree made here instead of --base, so it gets the same centralino page
-    # stand-in as the working tree (see .flate)
-    - git worktree add --detach /tmp/flate-base "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
-    - mkdir -p /tmp/flate-base/apps/centralino/site && touch /tmp/flate-base/apps/centralino/site/centralino.html
-    - flate diff all --path . --path-orig /tmp/flate-base | tee flate-diff.txt
+    - flate diff all --path . --base "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" | tee flate-diff.txt
   artifacts:
     expose_as: flate diff
     paths:
