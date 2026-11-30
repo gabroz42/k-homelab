@@ -331,8 +331,9 @@ the tree. It is idempotent (re-run after a failure) and refuses to run on a host
 workloads unless `--force`.
 
 **After the script** it prints the remaining manual steps: GitHub webhook (`task webhook-url`),
-AdGuard wizard + the `*.<local-domain>` and `authentik.<domain>` rewrites, router DNS, and the
-Authentik providers/applications (that config lives in Authentik's database).
+AdGuard wizard + the `*.<local-domain>`, `authentik.<domain>`, `gitlab.<domain>` and `grafana.<domain>`
+rewrites, router DNS, and the Authentik providers/applications, including the domain-level `LAN admin`
+proxy provider for `*.<local-domain>` (that config lives in Authentik's database).
 
 **Why Longhorn is not in Flux:** its chart ships the CRDs as templates without
 `helm.sh/resource-policy: keep`, so any Helm uninstall (a pruned HelmRelease, a failed install
