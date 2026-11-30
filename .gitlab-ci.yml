@@ -36,7 +36,7 @@ kubeconform:
     KUBECONFORM_VERSION: v0.6.7
   before_script:
     - mkdir -p "$TOOLS_BIN" && export PATH="$TOOLS_BIN:$PATH"
-    - curl -fsSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" | tar -xz -C "$TOOLS_BIN" kubeconform
+    - curl -fsSL --retry 4 --retry-all-errors "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" | tar -xz -C "$TOOLS_BIN" kubeconform
     - kubeconform -v
   script:
     - |
@@ -72,7 +72,7 @@ kubeconform:
       tarball="flate_${FLATE_VERSION}_linux_amd64.tar.gz"
       base="https://github.com/home-operations/flate/releases/download/v${FLATE_VERSION}"
       cd /tmp
-      curl -fsSLO "$base/$tarball"
+      curl -fsSLO --retry 4 --retry-all-errors "$base/$tarball"
       echo "$FLATE_SHA256  $tarball" | sha256sum -c -
       tar -xzf "$tarball" -C "$TOOLS_BIN" flate
       cd "$CI_PROJECT_DIR"
