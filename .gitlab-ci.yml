@@ -60,10 +60,10 @@ kubeconform:
   extends: .on_flux_changes
   image: alpine/k8s:1.37.3
   variables:
-    FLATE_VERSION: "0.6.5"
+    FLATE_VERSION: "0.8.0"
     KUBERNETES_MEMORY_REQUEST: 1Gi
     KUBERNETES_MEMORY_LIMIT: 3Gi
-    FLATE_SHA256: 37eb0cd91a6752340754375743aa616c263cd8367ce594abd42ee955e1ec0099
+    FLATE_SHA256: 76940fb6ff060e09a40e1a835fc9c5cd24e18fdd29e4e79382852821e0ac01c2
   before_script:
     - |
       set -eu

@@ -16,13 +16,11 @@ spec:
       name: require-seccomp-profile
   reportResult: skip
   matchConditions:
-    - name: tuner-and-fan-control-hardware-access
+    - name: hardware-access-workloads
       expression: >-
         (object.metadata.namespace == 'jellyfin' && (object.metadata.name == 'tvheadend' ||
         object.metadata.name.startsWith('tvheadend-'))) ||
         (object.metadata.namespace == 'pankha' &&
-        object.metadata.name.startsWith('pankha-agent'))
-    - name: smart-disk-health-passthrough
-      expression: >-
-        object.metadata.namespace == 'monitoring' && (object.metadata.name == 'smartctl-exporter' ||
-        object.metadata.name.startsWith('smartctl-exporter-'))
+        object.metadata.name.startsWith('pankha-agent')) ||
+        (object.metadata.namespace == 'monitoring' && (object.metadata.name == 'smartctl-exporter' ||
+        object.metadata.name.startsWith('smartctl-exporter-')))
