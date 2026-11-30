@@ -132,6 +132,8 @@ kind: Ingress
 metadata:
   name: headlamp
   namespace: kube-system
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: kube-system-authentik-forward-auth@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:

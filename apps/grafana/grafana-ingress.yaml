@@ -9,6 +9,9 @@ spec:
     - hosts:
         - grafana.${LOCAL_DOMAIN}
       secretName: wildcard-local-tls
+    - hosts:
+        - grafana.${PUBLIC_DOMAIN}
+      secretName: grafana-public-tls
   rules:
     - host: grafana.${LOCAL_DOMAIN}
       http:
