@@ -22,6 +22,37 @@ spec:
       remoteRef:
         key: backup/restic-offsite/restic-password
 ---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: offsite-backup
+  namespace: backup
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: offsite-backup-wait
+  namespace: immich
+rules:
+  - apiGroups: ["volsync.backube"]
+    resources: ["replicationsources"]
+    resourceNames: ["immich-library"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: offsite-backup-wait
+  namespace: immich
+subjects:
+  - kind: ServiceAccount
+    name: offsite-backup
+    namespace: backup
+roleRef:
+  kind: Role
+  name: offsite-backup-wait
+  apiGroup: rbac.authorization.k8s.io
+---
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -43,6 +74,7 @@ spec:
             app: offsite-backup
         spec:
           restartPolicy: Never
+          serviceAccountName: offsite-backup
           nodeSelector:
             kubernetes.io/hostname: ${PRIMARY_NODE}
           securityContext:
@@ -51,6 +83,45 @@ spec:
             runAsGroup: 1000
             seccompProfile:
               type: RuntimeDefault
+          initContainers:
+            - name: wait-immich-volsync
+              image: alpine/k8s:1.37.2
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  cpu: 100m
+                  memory: 128Mi
+              env:
+                - name: HOME
+                  value: /tmp
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  set -u
+                  now=$(date -u +%s)
+                  since=$(date -u -d @$((now - 10800)) +%Y%m%d%H%M%S)
+                  deadline=$((now + 2700))
+                  while :; do
+                    last=$(kubectl -n immich get replicationsource immich-library -o jsonpath='{.status.lastSyncTime}' 2>/dev/null | tr -dc 0-9)
+                    if [ -n "$last" ] && [ "$last" -gt "$since" ]; then
+                      echo "immich-library synced this window (lastSyncTime $last), starting offsite copy"
+                      exit 0
+                    fi
+                    if [ "$(date -u +%s)" -ge "$deadline" ]; then
+                      echo "WARNING: immich-library not synced after 45m (lastSyncTime ${last:-unknown}), copying the previous snapshot"
+                      exit 0
+                    fi
+                    echo "waiting for immich-library VolSync (lastSyncTime ${last:-unknown})"
+                    sleep 30
+                  done
           containers:
             - name: copy
               image: restic/restic:0.19.1
