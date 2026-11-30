@@ -310,13 +310,18 @@ step_report() {
 Remaining manual steps (state lives in app databases or external services):
   1. GitHub webhook: 'task webhook-url', add it to the repo with the HMAC from
      Bitwarden flux-system/github-webhook-token/token.
-  2. AdGuard: finish the setup wizard at http://$ADGUARD_IP:3000, then add DNS rewrites
+  2. AdGuard: finish the setup wizard via 'kubectl -n adguard port-forward svc/adguardhome-web 3000',
+     then add DNS rewrites
        *.$LOCAL_DOMAIN       -> $TRAEFIK_IP
        authentik.$PUBLIC_DOMAIN -> $TRAEFIK_IP   (only after 'kubectl -n authentik get certificate' is Ready)
+       gitlab.$PUBLIC_DOMAIN    -> $TRAEFIK_IP   (only after 'kubectl -n gitlab get certificate' is Ready)
+       grafana.$PUBLIC_DOMAIN   -> $TRAEFIK_IP   (only after 'kubectl -n monitoring get certificate' is Ready)
      and point the router's DHCP DNS at $ADGUARD_IP.
   3. Host DNS: once AdGuard answers, put 'nameserver $ADGUARD_IP' first in /etc/resolv.conf.
   4. Authentik: create the admin, providers/applications and redirect URIs for
-     Grafana, Immich, Nextcloud and the forward-auth outpost.
+     Grafana, Immich, Nextcloud, GitLab, Headlamp and the forward-auth outpost, plus one
+     domain-level proxy provider (cookie domain $LOCAL_DOMAIN, external host
+     https://authentik.$LOCAL_DOMAIN) that guards the $LOCAL_DOMAIN admin UIs.
   5. Apps for hardware this site lacks (UPS: nut-exporter, fan control: pankha,
      ESP32: centralino, DVB tuner: tvheadend) — remove them from apps/kustomization.yaml
      in your fork, or they will crashloop.
