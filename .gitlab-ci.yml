@@ -100,7 +100,8 @@ flate-diff:
     GIT_DEPTH: "0"
   script:
     - git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
-    - flate diff all --path . --base "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" | tee flate-diff.txt
+    - git worktree add --detach /tmp/flate-base "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - timeout 600 flate diff all --path . --path-orig /tmp/flate-base | tee flate-diff.txt
   artifacts:
     expose_as: flate diff
     paths:
