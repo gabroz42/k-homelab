@@ -350,10 +350,10 @@ data:
       background-color: rgb(255 255 255 / 0.7) !important;
     }
     .service-card .service-icon {
-      width: 3.25rem;
-      height: 3.25rem;
+      width: 3.75rem;
+      height: 3.75rem;
       margin: 0.3rem;
-      border-radius: 0.8rem;
+      border-radius: 0.95rem;
       background: rgb(255 255 255 / 0.08);
       box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
     }
@@ -363,8 +363,8 @@ data:
     }
     .service-card .service-icon > img,
     .service-card .service-icon > div {
-      width: 34px !important;
-      height: 34px !important;
+      width: 42px !important;
+      height: 42px !important;
     }
     html.light .service-group-name {
       color: rgb(255 255 255) !important;
