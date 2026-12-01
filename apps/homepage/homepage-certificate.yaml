@@ -1,0 +1,19 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: homepage-public-tls
+  namespace: monitoring
+spec:
+  secretName: homepage-public-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: "home.${PUBLIC_DOMAIN}"
+  dnsNames:
+    - "home.${PUBLIC_DOMAIN}"
+  duration: 2160h
+  renewBefore: 360h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always

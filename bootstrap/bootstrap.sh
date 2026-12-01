@@ -316,6 +316,7 @@ Remaining manual steps (state lives in app databases or external services):
        authentik.$PUBLIC_DOMAIN -> $TRAEFIK_IP   (only after 'kubectl -n authentik get certificate' is Ready)
        gitlab.$PUBLIC_DOMAIN    -> $TRAEFIK_IP   (only after 'kubectl -n gitlab get certificate' is Ready)
        grafana.$PUBLIC_DOMAIN   -> $TRAEFIK_IP   (only after 'kubectl -n monitoring get certificate' is Ready)
+       home.$PUBLIC_DOMAIN      -> $TRAEFIK_IP   (same; switches Homepage to the home view on the LAN)
      and point the router's DHCP DNS at $ADGUARD_IP.
   3. Host DNS: once AdGuard answers, put 'nameserver $ADGUARD_IP' first in /etc/resolv.conf.
   4. Authentik: create the admin, providers/applications and redirect URIs for

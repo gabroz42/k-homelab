@@ -16,13 +16,19 @@ data:
     color: slate
     target: _blank
     layout:
-      Online:
-        style: row
-        columns: 4
-      Local:
-        style: row
-        columns: 4
       Media:
+        style: row
+        columns: 4
+      Photos & files:
+        style: row
+        columns: 4
+      Home:
+        style: row
+        columns: 4
+      Tools:
+        style: row
+        columns: 4
+      Admin:
         style: row
         columns: 4
     providers:
@@ -30,62 +36,47 @@ data:
       weather: weatherapikey
 
   services.yaml: |
-    - Online:
-        - Nextcloud:
-            href: https://nextcloud.${PUBLIC_DOMAIN}
-            description: Files, calendar, contacts (S3-backed)
-            icon: nextcloud.png
-            namespace: nextcloud
-            app: nextcloud
+    - Media:
+        - Jellyfin:
+            href: https://jellyfin.${LOCAL_DOMAIN}
+            description: Movies and TV
+            icon: jellyfin.png
+            namespace: jellyfin
+            app: jellyfin
+        - Dispatcharr:
+            href: https://tv.${PUBLIC_DOMAIN}
+            description: IPTV channels, guide and DVR
+            icon: mdi-television-classic
+            namespace: jellyfin
+            app: dispatcharr
+            podSelector: app=dispatcharr
+        - TVHeadend:
+            href: https://tvheadend.${LOCAL_DOMAIN}
+            description: TV tuner backend
+            icon: tvheadend.png
+            namespace: jellyfin
+            app: tvheadend
+            podSelector: app=tvheadend
+
+    - Photos & files:
         - Immich:
-            href: https://immich.${PUBLIC_DOMAIN}
+            href: https://immich.${LOCAL_DOMAIN}
             description: Photo and video library
             icon: immich.png
             namespace: immich
             app: immich
             podSelector: app=immich-server
-        - Jellyfin:
-            href: https://jellyfin.${PUBLIC_DOMAIN}
-            description: Movies and TV
-            icon: jellyfin.png
-            namespace: jellyfin
-            app: jellyfin
-        - Navidrome:
-            href: https://navidrome.${PUBLIC_DOMAIN}
-            description: Music streaming
-            icon: navidrome.png
-            namespace: music
-            app: navidrome
-            podSelector: app=navidrome
-        - Grafana:
-            href: https://grafana.${PUBLIC_DOMAIN}
-            description: Dashboards
-            icon: grafana.png
-            namespace: monitoring
-            app: grafana
-        - AdGuard Home:
-            href: https://adguard.${PUBLIC_DOMAIN}
-            description: DNS-level ad blocker
-            icon: adguard-home.png
-            namespace: adguard
-            app: adguardhome
-            podSelector: app=adguardhome
-        - Authentik:
-            href: https://authentik.${PUBLIC_DOMAIN}
-            description: SSO / identity provider
-            icon: authentik.png
-            namespace: authentik
-            app: authentik
-        - Dispatcharr:
-            href: https://tv.${PUBLIC_DOMAIN}
-            description: IPTV M3U/EPG manager and DVR
-            icon: mdi-television-classic
-            namespace: jellyfin
-            app: dispatcharr
-            podSelector: app=dispatcharr
+        - Nextcloud:
+            href: https://nextcloud.${LOCAL_DOMAIN}
+            description: Files, calendar, contacts
+            icon: nextcloud.png
+            namespace: nextcloud
+            app: nextcloud
+
+    - Home:
         - Centralino:
             href: https://centralino.${PUBLIC_DOMAIN}
-            description: Smart home dashboard
+            description: Heating control
             icon: mdi-home-automation
         - Element:
             href: https://chat.${PUBLIC_DOMAIN}
@@ -94,13 +85,21 @@ data:
             namespace: matrix
             app: element-web
             podSelector: app=element-web
-        - Matrix Synapse:
-            href: https://matrix.${PUBLIC_DOMAIN}
-            description: Matrix homeserver
-            icon: matrix.png
-            namespace: matrix
-            app: synapse
-            podSelector: app=synapse
+
+    - Tools:
+        - Grafana:
+            href: https://grafana.${LOCAL_DOMAIN}
+            description: Dashboards
+            icon: grafana.png
+            namespace: monitoring
+            app: grafana
+        - AdGuard Home:
+            href: https://adguard.${LOCAL_DOMAIN}
+            description: DNS-level ad blocker
+            icon: adguard-home.png
+            namespace: adguard
+            app: adguardhome
+            podSelector: app=adguardhome
         - GitLab:
             href: https://gitlab.${PUBLIC_DOMAIN}
             description: Git hosting and CI
@@ -108,21 +107,34 @@ data:
             namespace: gitlab
             app: gitlab
             podSelector: app=gitlab
-
-    - Media:
-        - Jellyfin:
-            href: https://jellyfin.${LOCAL_DOMAIN}
-            description: Movies and TV (LAN)
-            icon: jellyfin.png
+        - qBittorrent:
+            href: https://qbittorrent.${LOCAL_DOMAIN}
+            description: Torrent client
+            icon: qbittorrent.png
             namespace: jellyfin
-            app: jellyfin
-        - Navidrome:
-            href: https://navidrome.${LOCAL_DOMAIN}
-            description: Music streaming (LAN)
-            icon: navidrome.png
-            namespace: music
-            app: navidrome
-            podSelector: app=navidrome
+            app: qbittorrent
+            podSelector: app=qbittorrent
+        - Alertmanager:
+            href: https://alertmanager.${LOCAL_DOMAIN}
+            description: Alerts and silences
+            icon: alertmanager.png
+            namespace: monitoring
+            app: alertmanager
+
+    - Admin:
+        - Authentik:
+            href: https://authentik.${LOCAL_DOMAIN}
+            description: SSO / identity provider
+            icon: authentik.png
+            namespace: authentik
+            app: authentik
+        - Matrix Synapse:
+            href: https://matrix.${PUBLIC_DOMAIN}
+            description: Matrix homeserver
+            icon: matrix.png
+            namespace: matrix
+            app: synapse
+            podSelector: app=synapse
         - Sonarr:
             href: https://sonarr.${LOCAL_DOMAIN}
             description: TV series management
@@ -137,13 +149,6 @@ data:
             namespace: jellyfin
             app: radarr
             podSelector: app=radarr
-        - Lidarr:
-            href: https://lidarr.${LOCAL_DOMAIN}
-            description: Music management
-            icon: lidarr.png
-            namespace: music
-            app: lidarr
-            podSelector: app=lidarr
         - Prowlarr:
             href: https://prowlarr.${LOCAL_DOMAIN}
             description: Indexer manager
@@ -151,68 +156,6 @@ data:
             namespace: jellyfin
             app: prowlarr
             podSelector: app=prowlarr
-        - Seerr:
-            href: https://seerr.${LOCAL_DOMAIN}
-            description: Media request portal
-            icon: jellyseerr.png
-            namespace: jellyfin
-            app: seerr
-            podSelector: app=seerr
-        - qBittorrent:
-            href: https://qbittorrent.${LOCAL_DOMAIN}
-            description: Torrent client
-            icon: qbittorrent.png
-            namespace: jellyfin
-            app: qbittorrent
-            podSelector: app=qbittorrent
-        - TVHeadend:
-            href: https://tvheadend.${LOCAL_DOMAIN}
-            description: TV tuner backend
-            icon: tvheadend.png
-            namespace: jellyfin
-            app: tvheadend
-            podSelector: app=tvheadend
-        # - Dispatcharr:
-        #     href: https://dispatcharr.${LOCAL_DOMAIN}
-        #     description: IPTV M3U/EPG manager and DVR
-        #     icon: mdi-television-classic
-        #     namespace: jellyfin
-        #     app: dispatcharr
-        #     podSelector: app=dispatcharr
-
-    - Local:
-        - Nextcloud:
-            href: https://nextcloud.${LOCAL_DOMAIN}
-            description: Files, calendar, contacts (LAN)
-            icon: nextcloud.png
-            namespace: nextcloud
-            app: nextcloud
-        - Immich:
-            href: https://immich.${LOCAL_DOMAIN}
-            description: Photo and video library (LAN)
-            icon: immich.png
-            namespace: immich
-            app: immich
-            podSelector: app=immich-server
-        - Authentik:
-            href: https://authentik.${LOCAL_DOMAIN}
-            description: SSO / identity provider (LAN)
-            icon: authentik.png
-            namespace: authentik
-            app: authentik
-        - Grafana:
-            href: https://grafana.${LOCAL_DOMAIN}
-            description: Dashboards (LAN)
-            icon: grafana.png
-            namespace: monitoring
-            app: grafana
-        - AdGuard Home:
-            href: https://adguard.${LOCAL_DOMAIN}
-            description: DNS-level ad blocker (LAN)
-            icon: adguard-home.png
-            namespace: adguard
-            app: adguardhome
-            podSelector: app=adguardhome
         - Prometheus:
             href: https://prometheus.${LOCAL_DOMAIN}
             description: Metrics database
@@ -226,13 +169,6 @@ data:
             namespace: kube-system
             app: headlamp
             podSelector: k8s-app=headlamp
-        - MinIO:
-            href: https://minio.${LOCAL_DOMAIN}
-            description: S3-compatible object storage
-            icon: minio.png
-            namespace: minio
-            app: minio
-            podSelector: app=minio
         - Longhorn:
             href: https://longhorn.${LOCAL_DOMAIN}
             description: Distributed block storage
@@ -240,6 +176,13 @@ data:
             namespace: longhorn-system
             app: longhorn-frontend
             podSelector: app=longhorn-ui
+        - MinIO:
+            href: https://minio.${LOCAL_DOMAIN}
+            description: S3-compatible object storage
+            icon: minio.png
+            namespace: minio
+            app: minio
+            podSelector: app=minio
         - Pankha:
             href: https://pankha.${LOCAL_DOMAIN}
             description: Fan control and hardware monitoring
@@ -247,6 +190,87 @@ data:
             namespace: pankha
             app: pankha-app
             podSelector: app=pankha-app
+
+  services-public.yaml: |
+    - Media:
+        - Jellyfin:
+            href: https://jellyfin.${PUBLIC_DOMAIN}
+            description: Movies and TV
+            icon: jellyfin.png
+            namespace: jellyfin
+            app: jellyfin
+        - Dispatcharr:
+            href: https://tv.${PUBLIC_DOMAIN}
+            description: IPTV channels, guide and DVR
+            icon: mdi-television-classic
+            namespace: jellyfin
+            app: dispatcharr
+            podSelector: app=dispatcharr
+
+    - Photos & files:
+        - Immich:
+            href: https://immich.${PUBLIC_DOMAIN}
+            description: Photo and video library
+            icon: immich.png
+            namespace: immich
+            app: immich
+            podSelector: app=immich-server
+        - Nextcloud:
+            href: https://nextcloud.${PUBLIC_DOMAIN}
+            description: Files, calendar, contacts
+            icon: nextcloud.png
+            namespace: nextcloud
+            app: nextcloud
+
+    - Home:
+        - Centralino:
+            href: https://centralino.${PUBLIC_DOMAIN}
+            description: Heating control
+            icon: mdi-home-automation
+        - Element:
+            href: https://chat.${PUBLIC_DOMAIN}
+            description: Family chat (Matrix client)
+            icon: element.png
+            namespace: matrix
+            app: element-web
+            podSelector: app=element-web
+
+    - Tools:
+        - Grafana:
+            href: https://grafana.${PUBLIC_DOMAIN}
+            description: Dashboards
+            icon: grafana.png
+            namespace: monitoring
+            app: grafana
+        - AdGuard Home:
+            href: https://adguard.${PUBLIC_DOMAIN}
+            description: DNS-level ad blocker
+            icon: adguard-home.png
+            namespace: adguard
+            app: adguardhome
+            podSelector: app=adguardhome
+        - GitLab:
+            href: https://gitlab.${PUBLIC_DOMAIN}
+            description: Git hosting and CI
+            icon: gitlab.png
+            namespace: gitlab
+            app: gitlab
+            podSelector: app=gitlab
+
+    - Admin:
+        - Authentik:
+            href: https://authentik.${PUBLIC_DOMAIN}
+            description: SSO / identity provider
+            icon: authentik.png
+            namespace: authentik
+            app: authentik
+        - Matrix Synapse:
+            href: https://matrix.${PUBLIC_DOMAIN}
+            description: Matrix homeserver
+            icon: matrix.png
+            namespace: matrix
+            app: synapse
+            podSelector: app=synapse
 
   bookmarks.yaml: |
     - External:
