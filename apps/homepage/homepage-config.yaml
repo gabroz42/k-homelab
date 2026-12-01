@@ -8,12 +8,13 @@ data:
     title: Homelab
     headerStyle: clean
     background:
-      image: https://images.unsplash.com/photo-1506318137071-a8e063b4bec0
-      blur: sm
-      brightness: 50
+      image: https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2560&q=80
       opacity: 50
-    theme: dark
+    cardBlur: md
     color: slate
+    statusStyle: dot
+    useEqualHeights: true
+    hideVersion: true
     target: _blank
     layout:
       Media:
@@ -50,14 +51,6 @@ data:
             namespace: jellyfin
             app: dispatcharr
             podSelector: app=dispatcharr
-        - TVHeadend:
-            href: https://tvheadend.${LOCAL_DOMAIN}
-            description: TV tuner backend
-            icon: tvheadend.png
-            namespace: jellyfin
-            app: tvheadend
-            podSelector: app=tvheadend
-
     - Photos & files:
         - Immich:
             href: https://immich.${LOCAL_DOMAIN}
@@ -114,13 +107,6 @@ data:
             namespace: jellyfin
             app: qbittorrent
             podSelector: app=qbittorrent
-        - Alertmanager:
-            href: https://alertmanager.${LOCAL_DOMAIN}
-            description: Alerts and silences
-            icon: alertmanager.png
-            namespace: monitoring
-            app: alertmanager
-
     - Admin:
         - Authentik:
             href: https://authentik.${LOCAL_DOMAIN}
@@ -190,6 +176,20 @@ data:
             namespace: pankha
             app: pankha-app
             podSelector: app=pankha-app
+        - Alertmanager:
+            href: https://alertmanager.${LOCAL_DOMAIN}
+            description: Alerts and silences
+            icon: alertmanager.png
+            namespace: monitoring
+            app: alertmanager
+
+        - TVHeadend:
+            href: https://tvheadend.${LOCAL_DOMAIN}
+            description: TV tuner backend
+            icon: tvheadend.png
+            namespace: jellyfin
+            app: tvheadend
+            podSelector: app=tvheadend
 
   services-public.yaml: |
     - Media:
@@ -326,5 +326,54 @@ data:
   proxmox.yaml: |
     {}
 
-  custom.css: ""
-  custom.js: ""
+  custom.css: |
+    #background {
+      background-size: cover !important;
+      background-position: center !important;
+      transition: background-image 0.6s ease;
+    }
+    html.dark #background {
+      background-image: linear-gradient(rgb(15 23 42 / 0.35), rgb(15 23 42 / 0.7)), url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2560&q=80") !important;
+    }
+    html.light #background {
+      background-image: linear-gradient(rgb(248 250 252 / 0.3), rgb(248 250 252 / 0.7)), url("https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=2560&q=80") !important;
+    }
+  custom.js: |
+    (function () {
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      var KEY = "theme-override";
+      var syncing = false;
+      function current() {
+        return document.documentElement.classList.contains("dark") ? "dark" : "light";
+      }
+      function wanted() {
+        try {
+          var o = sessionStorage.getItem(KEY);
+          if (o === "dark" || o === "light") return o;
+        } catch (e) {}
+        return mq.matches ? "dark" : "light";
+      }
+      function toggle() {
+        return document.querySelector("#theme svg.cursor-pointer");
+      }
+      function sync() {
+        var el = toggle();
+        if (!el || current() === wanted()) return;
+        syncing = true;
+        el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        syncing = false;
+      }
+      document.addEventListener("click", function (ev) {
+        if (syncing || !ev.target.closest || !ev.target.closest("#theme")) return;
+        try { sessionStorage.setItem(KEY, current() === "dark" ? "light" : "dark"); } catch (e) {}
+      }, true);
+      mq.addEventListener("change", function () {
+        try { sessionStorage.removeItem(KEY); } catch (e) {}
+        sync();
+      });
+      var started = Date.now();
+      var timer = setInterval(function () {
+        if (toggle()) { clearInterval(timer); sync(); }
+        else if (Date.now() - started > 15000) clearInterval(timer);
+      }, 100);
+    })();
