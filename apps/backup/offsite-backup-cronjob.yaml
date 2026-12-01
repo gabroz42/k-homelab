@@ -124,7 +124,7 @@ spec:
                   done
           containers:
             - name: copy
-              image: restic/restic:0.19.1
+              image: restic/restic:0.20.0
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:
