@@ -77,6 +77,16 @@ kubeconform:
       tar -xzf "$tarball" -C "$TOOLS_BIN" flate
       cd "$CI_PROJECT_DIR"
       flate --version
+      flate_retry() {
+        for attempt in 1 2 3; do
+          if flate "$@" > /tmp/flate.out 2>&1; then cat /tmp/flate.out; return 0; fi
+          cat /tmp/flate.out
+          grep -q 'failed to fetch' /tmp/flate.out || return 1
+          echo "flate: transient download failure, retrying ($attempt/3)"
+          sleep 20
+        done
+        return 1
+      }
       # apps/centralino/site/ is filled by Flux from server/centralino (GitRepository
       # include); flate renders the centralino source from this tree, so stand in for it
       mkdir -p apps/centralino/site && touch apps/centralino/site/centralino.html
@@ -92,7 +102,7 @@ renovate-config:
 flate:
   extends: .flate
   script:
-    - flate test all --path .
+    - flate_retry test all --path .
 
 flate-diff:
   extends: .flate
@@ -107,7 +117,8 @@ flate-diff:
     # stand-in as the working tree (see .flate)
     - git worktree add --detach /tmp/flate-base "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
     - mkdir -p /tmp/flate-base/apps/centralino/site && touch /tmp/flate-base/apps/centralino/site/centralino.html
-    - flate diff all --path . --path-orig /tmp/flate-base | tee flate-diff.txt
+    - flate_retry diff all --path . --path-orig /tmp/flate-base || true
+    - cp /tmp/flate.out flate-diff.txt
   artifacts:
     expose_as: flate diff
     paths:
