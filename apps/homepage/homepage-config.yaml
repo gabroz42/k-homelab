@@ -32,6 +32,7 @@ data:
       Admin:
         style: row
         columns: 4
+        initiallyCollapsed: true
     providers:
       openweathermap: openweathermapapikey
       weather: weatherapikey
