@@ -99,6 +99,7 @@ spec:
             'maintenance_window_start' => 1,
             'default_phone_region' => 'IT',
             'serverid' => 1,
+            'allow_local_remote_servers' => true,
           ];
     startupProbe:
       enabled: true
