@@ -8,7 +8,7 @@ data:
     title: Homelab
     headerStyle: clean
     background:
-      image: https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2560&q=80
+      image: https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Kanchenjunga_South_Peak_%28Unsplash%29.jpg/3840px-Kanchenjunga_South_Peak_%28Unsplash%29.jpg
       opacity: 50
     cardBlur: md
     color: slate
@@ -333,7 +333,8 @@ data:
       transition: background-image 0.6s ease;
     }
     html.dark #background {
-      background-image: linear-gradient(rgb(15 23 42 / 0.35), rgb(15 23 42 / 0.7)), url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2560&q=80") !important;
+      background-image: linear-gradient(rgb(2 6 23 / 0.45), rgb(2 6 23 / 0.8)), url("https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Kanchenjunga_South_Peak_%28Unsplash%29.jpg/3840px-Kanchenjunga_South_Peak_%28Unsplash%29.jpg") !important;
+      background-position: center 70% !important;
     }
     html.light #background {
       background-image: linear-gradient(rgb(248 250 252 / 0.05), rgb(248 250 252 / 0.2)), url("https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=2560&q=80") !important;
