@@ -19,19 +19,19 @@ data:
     layout:
       Media:
         style: row
-        columns: 4
+        columns: 2
       Photos & files:
         style: row
-        columns: 4
+        columns: 2
       Home:
         style: row
-        columns: 4
+        columns: 2
       Tools:
         style: row
-        columns: 4
+        columns: 2
       Admin:
         style: row
-        columns: 4
+        columns: 2
         initiallyCollapsed: true
     providers:
       openweathermap: openweathermapapikey
@@ -146,7 +146,7 @@ data:
         - Prometheus:
             href: https://prometheus.${LOCAL_DOMAIN}
             description: Metrics database
-            icon: prometheus.png
+            icon: si-prometheus
             namespace: monitoring
             app: prometheus
         - Headlamp:
@@ -340,8 +340,26 @@ data:
     html.light #background {
       background-image: linear-gradient(rgb(248 250 252 / 0.05), rgb(248 250 252 / 0.2)), url("https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=3840&q=80") !important;
     }
+    button:has(> .service-group-name) {
+      justify-content: center;
+    }
+    button:has(> .service-group-name) > svg {
+      margin-left: 0.4rem !important;
+    }
+    .services-list {
+      grid-template-columns: repeat(2, 10rem) !important;
+      justify-content: center;
+      gap: 0.75rem !important;
+      margin-bottom: 1.25rem;
+    }
     .service-card {
-      border-radius: 0.9rem !important;
+      aspect-ratio: 1 / 1;
+      height: auto !important;
+      margin-bottom: 0 !important;
+      border-radius: 1.25rem !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
     html.light .service-card {
       background-color: rgb(255 255 255 / 0.55) !important;
@@ -349,11 +367,17 @@ data:
     html.light .service-card:hover {
       background-color: rgb(255 255 255 / 0.7) !important;
     }
+    .service-card .service-title {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
     .service-card .service-icon {
-      width: 3.75rem;
-      height: 3.75rem;
-      margin: 0.3rem;
-      border-radius: 0.95rem;
+      width: 5rem;
+      height: 5rem;
+      margin: 0;
+      border-radius: 1.2rem;
       background: rgb(255 255 255 / 0.08);
       box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
     }
@@ -363,12 +387,28 @@ data:
     }
     .service-card .service-icon > img,
     .service-card .service-icon > div {
-      width: 42px !important;
-      height: 42px !important;
+      width: 56px !important;
+      height: 56px !important;
+    }
+    .service-card .service-title-text {
+      flex: 0 0 auto;
+      width: 100%;
+      justify-content: center;
+    }
+    .service-card .service-name {
+      text-align: center;
+      padding: 0.5rem 0.5rem 0;
+    }
+    .service-card .service-description {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     html.light .service-group-name {
       color: rgb(255 255 255) !important;
-      text-shadow: 0 1px 3px rgb(15 23 42 / 0.6);
+      font-weight: 600;
+      text-shadow: 0 1px 2px rgb(15 23 42 / 0.7), 0 0 12px rgb(15 23 42 / 0.45);
     }
     html.light #widgets-wrap {
       background: rgb(255 255 255 / 0.55);
