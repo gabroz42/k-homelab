@@ -3,6 +3,8 @@ kind: Ingress
 metadata:
   name: minio-console
   namespace: minio
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: minio-authentik-forward-auth@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:
