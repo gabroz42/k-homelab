@@ -50,14 +50,6 @@ data:
             namespace: jellyfin
             app: dispatcharr
             podSelector: app=dispatcharr
-        - TVHeadend:
-            href: https://tvheadend.${LOCAL_DOMAIN}
-            description: TV tuner backend
-            icon: tvheadend.png
-            namespace: jellyfin
-            app: tvheadend
-            podSelector: app=tvheadend
-
     - Photos & files:
         - Immich:
             href: https://immich.${LOCAL_DOMAIN}
@@ -114,13 +106,6 @@ data:
             namespace: jellyfin
             app: qbittorrent
             podSelector: app=qbittorrent
-        - Alertmanager:
-            href: https://alertmanager.${LOCAL_DOMAIN}
-            description: Alerts and silences
-            icon: alertmanager.png
-            namespace: monitoring
-            app: alertmanager
-
     - Admin:
         - Authentik:
             href: https://authentik.${LOCAL_DOMAIN}
@@ -190,6 +175,20 @@ data:
             namespace: pankha
             app: pankha-app
             podSelector: app=pankha-app
+        - Alertmanager:
+            href: https://alertmanager.${LOCAL_DOMAIN}
+            description: Alerts and silences
+            icon: alertmanager.png
+            namespace: monitoring
+            app: alertmanager
+
+        - TVHeadend:
+            href: https://tvheadend.${LOCAL_DOMAIN}
+            description: TV tuner backend
+            icon: tvheadend.png
+            namespace: jellyfin
+            app: tvheadend
+            podSelector: app=tvheadend
 
   services-public.yaml: |
     - Media:
