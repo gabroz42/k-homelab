@@ -158,8 +158,12 @@ metadata:
   name: allow-homepage-internet
 spec:
   podSelector:
-    matchLabels:
-      app: homepage
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - homepage
+          - homepage-public
   policyTypes:
     - Egress
   egress:

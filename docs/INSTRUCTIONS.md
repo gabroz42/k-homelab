@@ -331,7 +331,7 @@ the tree. It is idempotent (re-run after a failure) and refuses to run on a host
 workloads unless `--force`.
 
 **After the script** it prints the remaining manual steps: GitHub webhook (`task webhook-url`),
-AdGuard wizard + the `*.<local-domain>`, `authentik.<domain>`, `gitlab.<domain>` and `grafana.<domain>`
+AdGuard wizard + the `*.<local-domain>`, `authentik.<domain>`, `gitlab.<domain>`, `grafana.<domain>` and `home.<domain>`
 rewrites, router DNS, and the Authentik providers/applications, including the domain-level `LAN admin`
 proxy provider for `*.<local-domain>` (that config lives in Authentik's database).
 
