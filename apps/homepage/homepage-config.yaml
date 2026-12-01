@@ -340,6 +340,20 @@ data:
     html.light #background {
       background-image: linear-gradient(rgb(248 250 252 / 0.05), rgb(248 250 252 / 0.2)), url("https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=3840&q=80") !important;
     }
+    #layout-groups {
+      display: flex !important;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      column-gap: 0.75rem;
+      max-width: calc(4 * 10rem + 3 * 0.75rem);
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+    #layout-groups > .services-group {
+      flex: 0 1 auto !important;
+      padding: 0 !important;
+    }
     button:has(> .service-group-name) {
       justify-content: center;
     }
@@ -347,10 +361,14 @@ data:
       margin-left: 0.4rem !important;
     }
     .services-list {
-      grid-template-columns: repeat(2, 10rem) !important;
+      display: flex !important;
+      flex-wrap: wrap;
       justify-content: center;
       gap: 0.75rem !important;
       margin-bottom: 1.25rem;
+    }
+    .services-list > li.service {
+      width: 10rem;
     }
     .service-card {
       aspect-ratio: 1 / 1;
