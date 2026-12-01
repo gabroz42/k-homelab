@@ -1,3 +1,9 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: headlamp
+  namespace: kube-system
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -15,7 +21,7 @@ spec:
       labels:
         k8s-app: headlamp
     spec:
-      serviceAccountName: headlamp-admin
+      serviceAccountName: headlamp
       securityContext:
         runAsNonRoot: true
         runAsUser: 100
