@@ -92,7 +92,7 @@ kubeconform:
       mkdir -p apps/centralino/site && touch apps/centralino/site/centralino.html
 
 renovate-config:
-  image: ghcr.io/renovatebot/renovate:45.6.3
+  image: ghcr.io/renovatebot/renovate:45.10.0
   rules:
     - changes:
         - renovate.json
