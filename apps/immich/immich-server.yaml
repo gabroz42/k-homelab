@@ -98,15 +98,3 @@ spec:
         - name: library
           persistentVolumeClaim:
             claimName: immich-library
----
-apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
-  name: increase-buffer
-  namespace: immich
-spec:
-  buffering:
-    maxRequestBodyBytes: 0
-    maxResponseBodyBytes: 0
-    memRequestBodyBytes: 0
-    memResponseBodyBytes: 0

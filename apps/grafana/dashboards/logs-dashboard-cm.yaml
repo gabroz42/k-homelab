@@ -1,5 +1,681 @@
 apiVersion: v1
 data:
+  access-monitoring.json: |
+    {
+     "uid": "access-monitoring",
+     "title": "Access monitoring",
+     "tags": [
+      "security"
+     ],
+     "schemaVersion": 39,
+     "editable": true,
+     "refresh": "5m",
+     "time": {
+      "from": "now-24h",
+      "to": "now"
+     },
+     "templating": {
+      "list": []
+     },
+     "panels": [
+      {
+       "id": 1,
+       "type": "stat",
+       "title": "Internet requests",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "sum(count_over_time({namespace=\"kube-system\",container=\"traefik\"} |= \"RequestPath\" | json host=\"RequestHost\",path=\"RequestPath\",status=\"DownstreamStatus\",method=\"RequestMethod\",ip=\"[\\\"request_Cf-Connecting-Ip\\\"]\",country=\"[\\\"request_Cf-Ipcountry\\\"]\",ua=\"[\\\"request_User-Agent\\\"]\" | ip!=\"\" [$__range]))",
+         "queryType": "instant"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "noValue": "0"
+        },
+        "overrides": []
+       },
+       "options": {
+        "reduceOptions": {
+         "calcs": [
+          "lastNotNull"
+         ],
+         "fields": "",
+         "values": false
+        },
+        "colorMode": "value"
+       }
+      },
+      {
+       "id": 2,
+       "type": "stat",
+       "title": "Scanner probes",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "sum(count_over_time({namespace=\"kube-system\",container=\"traefik\"} |= \"RequestPath\" | json host=\"RequestHost\",path=\"RequestPath\",status=\"DownstreamStatus\",method=\"RequestMethod\",ip=\"[\\\"request_Cf-Connecting-Ip\\\"]\",country=\"[\\\"request_Cf-Ipcountry\\\"]\",ua=\"[\\\"request_User-Agent\\\"]\" | ip!=\"\" | path=~\"(?i).*(/[.]env|/[.]git|/[.]aws|/[.]svn|wp-login|wp-admin|wp-includes|xmlrpc|phpmyadmin|phpinfo|cgi-bin|etc/passwd|phpunit|actuator).*\" | path!~\"/remote.php/.*\" [$__range]))",
+         "queryType": "instant"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "noValue": "0"
+        },
+        "overrides": []
+       },
+       "options": {
+        "reduceOptions": {
+         "calcs": [
+          "lastNotNull"
+         ],
+         "fields": "",
+         "values": false
+        },
+        "colorMode": "value"
+       }
+      },
+      {
+       "id": 3,
+       "type": "stat",
+       "title": "Probes answered 2xx",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "sum(count_over_time({namespace=\"kube-system\",container=\"traefik\"} |= \"RequestPath\" | json host=\"RequestHost\",path=\"RequestPath\",status=\"DownstreamStatus\",method=\"RequestMethod\",ip=\"[\\\"request_Cf-Connecting-Ip\\\"]\",country=\"[\\\"request_Cf-Ipcountry\\\"]\",ua=\"[\\\"request_User-Agent\\\"]\" | ip!=\"\" | path=~\"(?i).*(/[.]env|/[.]git|/[.]aws|/[.]svn|wp-login|wp-admin|wp-includes|xmlrpc|phpmyadmin|phpinfo|cgi-bin|etc/passwd|phpunit|actuator).*\" | path!~\"/remote.php/.*\" | status=~\"2..\" [$__range]))",
+         "queryType": "instant"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "noValue": "0"
+        },
+        "overrides": []
+       },
+       "options": {
+        "reduceOptions": {
+         "calcs": [
+          "lastNotNull"
+         ],
+         "fields": "",
+         "values": false
+        },
+        "colorMode": "value"
+       }
+      },
+      {
+       "id": 4,
+       "type": "stat",
+       "title": "Authentik logins",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "sum(count_over_time({namespace=\"authentik\",container=\"server\"} |= \"Created Event\" | json action=\"action\",ip=\"client_ip\",user=\"user.username\",tried=\"context.username\",country=\"context.geo.country\",model=\"context.model.model_name\",name=\"context.model.name\" | action=\"login\" [$__range]))",
+         "queryType": "instant"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "noValue": "0"
+        },
+        "overrides": []
+       },
+       "options": {
+        "reduceOptions": {
+         "calcs": [
+          "lastNotNull"
+         ],
+         "fields": "",
+         "values": false
+        },
+        "colorMode": "value"
+       }
+      },
+      {
+       "id": 5,
+       "type": "stat",
+       "title": "Failed logins",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "sum(count_over_time({namespace=\"authentik\",container=\"server\"} |= \"Created Event\" | json action=\"action\",ip=\"client_ip\",user=\"user.username\",tried=\"context.username\",country=\"context.geo.country\",model=\"context.model.model_name\",name=\"context.model.name\" | action=\"login_failed\" [$__range]))",
+         "queryType": "instant"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "noValue": "0"
+        },
+        "overrides": []
+       },
+       "options": {
+        "reduceOptions": {
+         "calcs": [
+          "lastNotNull"
+         ],
+         "fields": "",
+         "values": false
+        },
+        "colorMode": "value"
+       }
+      },
+      {
+       "id": 6,
+       "type": "stat",
+       "title": "MFA device changes",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "sum(count_over_time({namespace=\"authentik\",container=\"server\"} |= \"Created Event\" | json action=\"action\",ip=\"client_ip\",user=\"user.username\",tried=\"context.username\",country=\"context.geo.country\",model=\"context.model.model_name\",name=\"context.model.name\" | action=~\"model_created|model_deleted\" | model=~\"webauthndevice|totpdevice|staticdevice\" [$__range]))",
+         "queryType": "instant"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "noValue": "0"
+        },
+        "overrides": []
+       },
+       "options": {
+        "reduceOptions": {
+         "calcs": [
+          "lastNotNull"
+         ],
+         "fields": "",
+         "values": false
+        },
+        "colorMode": "value"
+       }
+      },
+      {
+       "id": 7,
+       "type": "timeseries",
+       "title": "Internet requests by host",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "sum by (host)(count_over_time({namespace=\"kube-system\",container=\"traefik\"} |= \"RequestPath\" | json host=\"RequestHost\",path=\"RequestPath\",status=\"DownstreamStatus\",method=\"RequestMethod\",ip=\"[\\\"request_Cf-Connecting-Ip\\\"]\",country=\"[\\\"request_Cf-Ipcountry\\\"]\",ua=\"[\\\"request_User-Agent\\\"]\" | ip!=\"\" [$__interval]))",
+         "queryType": "range"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+       },
+       "options": {}
+      },
+      {
+       "id": 8,
+       "type": "timeseries",
+       "title": "Scanner probes by host",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "sum by (host)(count_over_time({namespace=\"kube-system\",container=\"traefik\"} |= \"RequestPath\" | json host=\"RequestHost\",path=\"RequestPath\",status=\"DownstreamStatus\",method=\"RequestMethod\",ip=\"[\\\"request_Cf-Connecting-Ip\\\"]\",country=\"[\\\"request_Cf-Ipcountry\\\"]\",ua=\"[\\\"request_User-Agent\\\"]\" | ip!=\"\" | path=~\"(?i).*(/[.]env|/[.]git|/[.]aws|/[.]svn|wp-login|wp-admin|wp-includes|xmlrpc|phpmyadmin|phpinfo|cgi-bin|etc/passwd|phpunit|actuator).*\" | path!~\"/remote.php/.*\" [$__interval]))",
+         "queryType": "range"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+       },
+       "options": {}
+      },
+      {
+       "id": 9,
+       "type": "table",
+       "title": "Top scanner IPs",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "topk(20, sum by (ip,country) (count_over_time({namespace=\"kube-system\",container=\"traefik\"} |= \"RequestPath\" | json host=\"RequestHost\",path=\"RequestPath\",status=\"DownstreamStatus\",method=\"RequestMethod\",ip=\"[\\\"request_Cf-Connecting-Ip\\\"]\",country=\"[\\\"request_Cf-Ipcountry\\\"]\",ua=\"[\\\"request_User-Agent\\\"]\" | ip!=\"\" | path=~\"(?i).*(/[.]env|/[.]git|/[.]aws|/[.]svn|wp-login|wp-admin|wp-includes|xmlrpc|phpmyadmin|phpinfo|cgi-bin|etc/passwd|phpunit|actuator).*\" | path!~\"/remote.php/.*\" [$__range])))",
+         "queryType": "instant"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+       },
+       "options": {},
+       "transformations": [
+        {
+         "id": "labelsToFields",
+         "options": {}
+        },
+        {
+         "id": "organize",
+         "options": {
+          "excludeByName": {
+           "Time": true
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 10,
+       "type": "table",
+       "title": "Top probed paths",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "topk(20, sum by (host,path,status) (count_over_time({namespace=\"kube-system\",container=\"traefik\"} |= \"RequestPath\" | json host=\"RequestHost\",path=\"RequestPath\",status=\"DownstreamStatus\",method=\"RequestMethod\",ip=\"[\\\"request_Cf-Connecting-Ip\\\"]\",country=\"[\\\"request_Cf-Ipcountry\\\"]\",ua=\"[\\\"request_User-Agent\\\"]\" | ip!=\"\" | path=~\"(?i).*(/[.]env|/[.]git|/[.]aws|/[.]svn|wp-login|wp-admin|wp-includes|xmlrpc|phpmyadmin|phpinfo|cgi-bin|etc/passwd|phpunit|actuator).*\" | path!~\"/remote.php/.*\" [$__range])))",
+         "queryType": "instant"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+       },
+       "options": {},
+       "transformations": [
+        {
+         "id": "labelsToFields",
+         "options": {}
+        },
+        {
+         "id": "organize",
+         "options": {
+          "excludeByName": {
+           "Time": true
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 11,
+       "type": "table",
+       "title": "401 / 403 / 429 by IP",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 8
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "topk(20, sum by (ip,country,host,status) (count_over_time({namespace=\"kube-system\",container=\"traefik\"} |= \"RequestPath\" | json host=\"RequestHost\",path=\"RequestPath\",status=\"DownstreamStatus\",method=\"RequestMethod\",ip=\"[\\\"request_Cf-Connecting-Ip\\\"]\",country=\"[\\\"request_Cf-Ipcountry\\\"]\",ua=\"[\\\"request_User-Agent\\\"]\" | ip!=\"\" | status=~\"401|403|429\" [$__range])))",
+         "queryType": "instant"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+       },
+       "options": {},
+       "transformations": [
+        {
+         "id": "labelsToFields",
+         "options": {}
+        },
+        {
+         "id": "organize",
+         "options": {
+          "excludeByName": {
+           "Time": true
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 12,
+       "type": "table",
+       "title": "Requests by country",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 8
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "topk(20, sum by (country) (count_over_time({namespace=\"kube-system\",container=\"traefik\"} |= \"RequestPath\" | json host=\"RequestHost\",path=\"RequestPath\",status=\"DownstreamStatus\",method=\"RequestMethod\",ip=\"[\\\"request_Cf-Connecting-Ip\\\"]\",country=\"[\\\"request_Cf-Ipcountry\\\"]\",ua=\"[\\\"request_User-Agent\\\"]\" | ip!=\"\" [$__range])))",
+         "queryType": "instant"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+       },
+       "options": {},
+       "transformations": [
+        {
+         "id": "labelsToFields",
+         "options": {}
+        },
+        {
+         "id": "organize",
+         "options": {
+          "excludeByName": {
+           "Time": true
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 13,
+       "type": "table",
+       "title": "Authentik logins by user and IP",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 8
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "topk(20, sum by (user,ip,country) (count_over_time({namespace=\"authentik\",container=\"server\"} |= \"Created Event\" | json action=\"action\",ip=\"client_ip\",user=\"user.username\",tried=\"context.username\",country=\"context.geo.country\",model=\"context.model.model_name\",name=\"context.model.name\" | action=\"login\" [$__range])))",
+         "queryType": "instant"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+       },
+       "options": {},
+       "transformations": [
+        {
+         "id": "labelsToFields",
+         "options": {}
+        },
+        {
+         "id": "organize",
+         "options": {
+          "excludeByName": {
+           "Time": true
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 14,
+       "type": "table",
+       "title": "Failed Authentik logins",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 8
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "topk(20, sum by (tried,ip,country) (count_over_time({namespace=\"authentik\",container=\"server\"} |= \"Created Event\" | json action=\"action\",ip=\"client_ip\",user=\"user.username\",tried=\"context.username\",country=\"context.geo.country\",model=\"context.model.model_name\",name=\"context.model.name\" | action=\"login_failed\" [$__range])))",
+         "queryType": "instant"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+       },
+       "options": {},
+       "transformations": [
+        {
+         "id": "labelsToFields",
+         "options": {}
+        },
+        {
+         "id": "organize",
+         "options": {
+          "excludeByName": {
+           "Time": true
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 15,
+       "type": "logs",
+       "title": "MFA device changes",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 24,
+        "h": 7
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "{namespace=\"authentik\",container=\"server\"} |= \"Created Event\" | json action=\"action\",ip=\"client_ip\",user=\"user.username\",tried=\"context.username\",country=\"context.geo.country\",model=\"context.model.model_name\",name=\"context.model.name\" | action=~\"model_created|model_deleted\" | model=~\"webauthndevice|totpdevice|staticdevice\" | line_format \"{{.action}} {{.model}} {{.name}} user={{.user}} ip={{.ip}}\"",
+         "queryType": "range"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+       },
+       "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+       }
+      },
+      {
+       "id": 16,
+       "type": "logs",
+       "title": "Latest scanner probes",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 0,
+        "y": 43,
+        "w": 24,
+        "h": 10
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "{namespace=\"kube-system\",container=\"traefik\"} |= \"RequestPath\" | json host=\"RequestHost\",path=\"RequestPath\",status=\"DownstreamStatus\",method=\"RequestMethod\",ip=\"[\\\"request_Cf-Connecting-Ip\\\"]\",country=\"[\\\"request_Cf-Ipcountry\\\"]\",ua=\"[\\\"request_User-Agent\\\"]\" | ip!=\"\" | path=~\"(?i).*(/[.]env|/[.]git|/[.]aws|/[.]svn|wp-login|wp-admin|wp-includes|xmlrpc|phpmyadmin|phpinfo|cgi-bin|etc/passwd|phpunit|actuator).*\" | path!~\"/remote.php/.*\" | line_format \"{{.status}} {{.method}} {{.host}}{{.path}} ip={{.ip}} {{.country}} {{.ua}}\"",
+         "queryType": "range"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+       },
+       "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+       }
+      }
+     ]
+    }
   container-log-search.json: '{"annotations":{"list":[{"builtIn":1,"datasource":"-- Grafana --","enable":true,"hide":true,"iconColor":"rgba(0, 211, 255, 1)","name":"Annotations & Alerts","type":"dashboard"}]},"description":"Container/Pod
     Log Dashboard(Loki as DataSource)","editable":true,"gnetId":16966,"graphTooltip":0,"iteration":1594222083341,"links":[],"panels":[{"cacheTimeout":null,"colorBackground":false,"colorPostfix":true,"colorValue":true,"colors":["rgb(31,
     255, 7)","rgb(31, 255, 7)","rgb(31, 255, 7)"],"datasource":{"type":"loki","uid":"loki"},"description":"Total  Count of log lines in the specified time range","fieldConfig":{"defaults":{"custom":{}},"overrides":[]},"format":"short","gauge":{"maxValue":100,"minValue":0,"show":false,"thresholdLabels":false,"thresholdMarkers":true},"gridPos":{"h":3,"w":12,"x":0,"y":0},"id":11,"interval":null,"links":[],"mappingType":1,"mappingTypes":[{"$$hashKey":"object:65","name":"value
