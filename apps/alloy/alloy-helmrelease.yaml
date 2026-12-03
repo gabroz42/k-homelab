@@ -132,3 +132,39 @@ spec:
             }
             forward_to = [loki.write.default.receiver]
           }
+
+          local.file_match "auth_log" {
+            path_targets = [{
+              "__path__" = "/var/log/auth.log",
+              "job"      = "auth",
+            }]
+          }
+
+          loki.source.file "auth_log" {
+            targets    = local.file_match.auth_log.targets
+            forward_to = [loki.process.auth_log.receiver]
+          }
+
+          loki.process "auth_log" {
+            stage.match {
+              selector = "{job=\"auth\"} !~ \" sshd(-session)?\\\\[| su(do)?: pam_unix[(]su(do)?:auth[)]\""
+              action   = "drop"
+            }
+
+            stage.regex {
+              expression = "^(?P<ts>\\S+) "
+            }
+
+            stage.timestamp {
+              source = "ts"
+              format = "RFC3339Nano"
+            }
+
+            stage.static_labels {
+              values = {
+                cluster = "${CLUSTER_NAME}",
+              }
+            }
+
+            forward_to = [loki.write.default.receiver]
+          }

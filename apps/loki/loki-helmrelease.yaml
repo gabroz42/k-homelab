@@ -63,9 +63,21 @@ spec:
 
       rulerConfig:
         alertmanager_url: http://monitoring-kube-prometheus-alertmanager.monitoring.svc.cluster.local:9093
+        storage:
+          type: local
+          local:
+            directory: /etc/loki/rules
 
     singleBinary:
       replicas: 1
+      extraVolumes:
+        - name: alert-rules
+          configMap:
+            name: loki-alert-rules
+      extraVolumeMounts:
+        - name: alert-rules
+          mountPath: /etc/loki/rules/fake
+          readOnly: true
       resources:
         requests:
           cpu: 100m
