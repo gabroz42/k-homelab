@@ -673,6 +673,87 @@ data:
         "sortOrder": "Descending",
         "enableLogDetails": true
        }
+      },
+      {
+       "id": 17,
+       "type": "table",
+       "title": "SSH logins and failures (node)",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 0,
+        "y": 53,
+        "w": 12,
+        "h": 8
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "topk(20, sum by (result,ip) (count_over_time({job=\"auth\"} |= \"sshd\" |~ \"Accepted|Failed|Invalid user\" | regexp \"(?P<result>Accepted|Failed|Invalid user).* from (?P<ip>\\\\S+)\" [$__range])))",
+         "queryType": "instant"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+       },
+       "options": {},
+       "transformations": [
+        {
+         "id": "labelsToFields",
+         "options": {}
+        },
+        {
+         "id": "organize",
+         "options": {
+          "excludeByName": {
+           "Time": true
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 18,
+       "type": "logs",
+       "title": "SSH events",
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "gridPos": {
+        "x": 12,
+        "y": 53,
+        "w": 12,
+        "h": 8
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "loki",
+          "uid": "loki"
+         },
+         "expr": "{job=\"auth\"} |= \"sshd\" |~ \"Accepted|Failed|Invalid user\" | regexp \"(?P<result>Accepted|Failed|Invalid user).* from (?P<ip>\\\\S+)\"",
+         "queryType": "range"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+       },
+       "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+       }
       }
      ]
     }
