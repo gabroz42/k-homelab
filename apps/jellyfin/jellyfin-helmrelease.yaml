@@ -88,12 +88,12 @@ spec:
     volumes:
       - name: jellyfin-recordings
         hostPath:
-          path: ${MEDIA_PATH}/jellyfin-recordings
+          path: ${MEDIA_PATH}/recordings/reg-jellyfin
           type: DirectoryOrCreate
 
     volumeMounts:
       - name: jellyfin-recordings
-        mountPath: /media/jellyfin-recordings
+        mountPath: /media/recordings/reg-jellyfin
 
     resources:
       requests:
