@@ -17,3 +17,17 @@ spec:
         transport:
           respondingTimeouts:
             readTimeout: 30m
+    accessLog:
+      enabled: true
+      format: json
+      fields:
+        names:
+          RequestLine: drop
+        headers:
+          defaultMode: drop
+          names:
+            User-Agent: keep
+            Cf-Connecting-Ip: keep
+            Cf-Ipcountry: keep
+        queryParameters:
+          defaultMode: drop
