@@ -1,0 +1,59 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: deny-host-access.static.k8s.io
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values:
+            - kube-system
+            - longhorn-system
+            - metallb-system
+            - system-upgrade
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  variables:
+    - name: podName
+      expression: >-
+        has(object.metadata.name) && object.metadata.name != '' ? object.metadata.name :
+        (has(object.metadata.generateName) ? object.metadata.generateName : '')
+    - name: allowlisted
+      expression: >-
+        (object.metadata.namespace == 'monitoring' &&
+        (variables.podName.startsWith('monitoring-prometheus-node-exporter-') ||
+        variables.podName.startsWith('smartctl-exporter-'))) ||
+        (object.metadata.namespace == 'jellyfin' && variables.podName.startsWith('tvheadend-')) ||
+        (object.metadata.namespace == 'pankha' && variables.podName.startsWith('pankha-agent'))
+    - name: allContainers
+      expression: >-
+        object.spec.containers +
+        (has(object.spec.initContainers) ? object.spec.initContainers : []) +
+        (has(object.spec.ephemeralContainers) ? object.spec.ephemeralContainers : [])
+  validations:
+    - expression: >-
+        variables.allowlisted ||
+        !((has(object.spec.hostPID) && object.spec.hostPID) ||
+        (has(object.spec.hostIPC) && object.spec.hostIPC) ||
+        (has(object.spec.hostNetwork) && object.spec.hostNetwork))
+      message: hostPID, hostIPC and hostNetwork are not allowed outside system namespaces.
+    - expression: >-
+        variables.allowlisted ||
+        variables.allContainers.all(c, !has(c.securityContext) ||
+        !has(c.securityContext.privileged) || c.securityContext.privileged == false)
+      message: privileged containers are not allowed outside system namespaces.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: deny-host-access.static.k8s.io
+spec:
+  policyName: deny-host-access.static.k8s.io
+  validationActions:
+    - Deny
