@@ -16,6 +16,8 @@ spec:
   providerRef:
     name: alertmanager
   eventSeverity: error
+  exclusionList:
+    - 'dial tcp 10\.43\.0\.1:443: connect: connection refused'
   eventSources:
     - kind: Kustomization
       name: '*'
