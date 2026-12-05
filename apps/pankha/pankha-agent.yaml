@@ -60,7 +60,7 @@ spec:
         runAsGroup: 0
       initContainers:
         - name: download-agent
-          image: alpine:3.24
+          image: alpine:3.25
           command:
             - sh
             - -c
@@ -90,7 +90,7 @@ spec:
               mountPath: /config
               readOnly: true
         - name: enable-pwm
-          image: alpine:3.24
+          image: alpine:3.25
           securityContext:
             privileged: true
           command:
