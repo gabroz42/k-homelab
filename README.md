@@ -149,7 +149,7 @@ The backup server only accepts new backups and never lets any new backups delete
 
 ## Alerting
 
-Alerts arrive by email through Mailjet. Prometheus keeps an eye on the backups, the disks, Longhorn and the pods, and Flux reports any update that fails to deploy. Emails are grouped and spaced out, so a bad day doesn't flood my inbox.
+Alerts arrive by email through mailbox.org, sent from `noreply@` to a dedicated `alerts@` address. Prometheus keeps an eye on the backups, the disks, Longhorn and the pods, and Flux reports any update that fails to deploy. Emails are grouped and spaced out, so a bad day doesn't flood my inbox.
 
 The UPS has its own emails, which also go to a second person at home: one when the power goes out, one when it comes back. If the battery runs low, NUT shuts the server down cleanly before it dies.
 
