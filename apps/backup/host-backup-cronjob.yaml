@@ -29,7 +29,7 @@ spec:
               type: RuntimeDefault
           initContainers:
             - name: k3s-db-snapshot
-              image: keinos/sqlite3:3.54.1
+              image: keinos/sqlite3:3.55.0
               securityContext:
                 runAsNonRoot: false
                 runAsUser: 0
@@ -65,7 +65,7 @@ spec:
                 - name: k3s-snapshot
                   mountPath: /out
             - name: etc-archive
-              image: keinos/sqlite3:3.54.1
+              image: keinos/sqlite3:3.55.0
               securityContext:
                 runAsNonRoot: false
                 runAsUser: 0
