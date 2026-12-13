@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: renovate
-      version: "47.27.9"
+      version: "47.29.3"
       sourceRef:
         kind: HelmRepository
         name: renovate
