@@ -85,7 +85,7 @@ spec:
               type: RuntimeDefault
           initContainers:
             - name: wait-immich-volsync
-              image: alpine/k8s:1.37.4
+              image: alpine/k8s:1.38.0
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:
