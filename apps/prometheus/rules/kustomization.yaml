@@ -5,3 +5,4 @@ resources:
   - eso-podmonitor.yaml
   - eso-alerts.yaml
   - nextcloud-alerts.yaml
+  - user-facing-alerts.yaml
