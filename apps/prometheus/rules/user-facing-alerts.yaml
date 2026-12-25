@@ -1,0 +1,34 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: user-facing-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: user-facing.rules
+      rules:
+        - alert: KubePodCrashLooping
+          expr: >
+            max_over_time(kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff", job="kube-state-metrics",
+              namespace=~"immich|nextcloud|matrix|authentik|adguard|cloudflared|centralino"}[5m]) >= 1
+            or
+            max_over_time(kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff", job="kube-state-metrics",
+              namespace="jellyfin", container=~"jellyfin|dispatcharr|tvheadend"}[5m]) >= 1
+            or
+            max_over_time(kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff", job="kube-state-metrics",
+              namespace="music", container="navidrome"}[5m]) >= 1
+            or
+            max_over_time(kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff", job="kube-state-metrics",
+              namespace="monitoring", container="homepage"}[5m]) >= 1
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: "User-facing pod is crash looping ({{ $labels.namespace }}/{{ $labels.container }})"
+            description: >
+              Pod {{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }})
+              has been in CrashLoopBackOff for 15 minutes, so the service is
+              likely down for users. Check
+              `kubectl -n {{ $labels.namespace }} logs {{ $labels.pod }} -c {{ $labels.container }} --previous`.
