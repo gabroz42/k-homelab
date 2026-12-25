@@ -37,6 +37,7 @@ spec:
           add:
             - CHOWN
             - DAC_OVERRIDE
+            - FOWNER
             - SETGID
             - SETUID
       host: nextcloud.${PUBLIC_DOMAIN}
