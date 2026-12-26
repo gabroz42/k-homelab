@@ -78,6 +78,7 @@ spec:
         type: hostPath
         hostPath: ${MEDIA_PATH}
         mountPath: /media
+        readOnly: false
 
       cache:
         enabled: true
