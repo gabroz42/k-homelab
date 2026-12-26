@@ -46,7 +46,7 @@ spec:
           effect: NoSchedule
       containers:
         - name: headlamp
-          image: ghcr.io/headlamp-k8s/headlamp:v0.46.0
+          image: ghcr.io/headlamp-k8s/headlamp:v0.47.0
           args:
             - "-in-cluster"
             - "-plugins-dir=/build/plugins"
