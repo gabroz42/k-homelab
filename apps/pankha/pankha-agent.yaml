@@ -98,9 +98,13 @@ spec:
             - -c
             - |
               for h in /sys/class/hwmon/hwmon*; do
-                [ "$(cat "$h/name" 2>/dev/null)" = "nct6793" ] || continue
-                echo 1 > "$h/pwm1_enable" || true
-                echo 1 > "$h/pwm2_enable" || true
+                case "$(cat "$h/name" 2>/dev/null)" in
+                  nct67*) ;;
+                  *) continue ;;
+                esac
+                for e in "$h"/pwm[0-9]_enable; do
+                  echo 1 > "$e" || true
+                done
                 break
               done
           volumeMounts:
