@@ -230,8 +230,8 @@ data:
           "targets": [
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "max by (model, sensor) (max by (instance, chip, sensor) (node_hwmon_temp_celsius{chip=~\"nvme.*\"}) * on (instance, chip) group_left (model) topk by (instance, chip) (1, label_replace(node_disk_info{device=~\"nvme.*\"}, \"chip\", \"nvme_$1\", \"device\", \"(nvme[0-9]+)n1\")))",
-              "legendFormat": "{{model}} {{sensor}}",
+              "expr": "max by (model) (max by (instance, chip) (node_hwmon_temp_celsius{chip=~\"nvme.*\"}) * on (instance, chip) group_left (model) topk by (instance, chip) (1, label_replace(node_disk_info{device=~\"nvme.*\"}, \"chip\", \"nvme_$1\", \"device\", \"(nvme[0-9]+)n1\")))",
+              "legendFormat": "{{model}}",
               "refId": "A"
             }
           ],
