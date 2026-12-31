@@ -8,7 +8,9 @@ data:
     k3s.io:53 {
         errors
         cache 300
-        forward . ${ADGUARD_IP} 1.1.1.1
+        forward . ${ADGUARD_IP} 1.1.1.1 {
+            policy sequential
+        }
     }
   local-domain.server: |
     ${LOCAL_DOMAIN}:53 {
@@ -18,3 +20,7 @@ data:
     }
   authentik-lan.override: |
     rewrite name exact authentik.${PUBLIC_DOMAIN} traefik.kube-system.svc.cluster.local answer auto
+  default-forward.override: |
+    forward . ${ADGUARD_IP} 1.1.1.1 {
+        policy sequential
+    }

@@ -25,7 +25,7 @@ data:
           "targets": [
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "network_ups_tools_ups_status == 1",
+              "expr": "max by (flag) (network_ups_tools_ups_status) == 1",
               "instant": true,
               "legendFormat": "{{flag}}",
               "refId": "A"
@@ -60,7 +60,7 @@ data:
           "targets": [
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "network_ups_tools_ups_load",
+              "expr": "max(network_ups_tools_ups_load)",
               "instant": true,
               "refId": "A"
             }
@@ -96,7 +96,7 @@ data:
           "targets": [
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "network_ups_tools_battery_charge",
+              "expr": "max(network_ups_tools_battery_charge)",
               "instant": true,
               "refId": "A"
             }
@@ -132,7 +132,7 @@ data:
           "targets": [
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "network_ups_tools_ups_load * 6",
+              "expr": "max(network_ups_tools_ups_load) * 6",
               "instant": true,
               "refId": "A"
             }
@@ -168,7 +168,7 @@ data:
           "targets": [
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "network_ups_tools_ups_load * 6",
+              "expr": "max(network_ups_tools_ups_load) * 6",
               "legendFormat": "Watts",
               "refId": "A"
             }
@@ -193,19 +193,19 @@ data:
           "targets": [
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "network_ups_tools_input_voltage",
+              "expr": "max(network_ups_tools_input_voltage)",
               "legendFormat": "Input",
               "refId": "A"
             },
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "network_ups_tools_output_voltage",
+              "expr": "max(network_ups_tools_output_voltage)",
               "legendFormat": "Output",
               "refId": "B"
             },
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "network_ups_tools_battery_voltage",
+              "expr": "max(network_ups_tools_battery_voltage)",
               "legendFormat": "Battery",
               "refId": "C"
             }
@@ -230,8 +230,8 @@ data:
           "targets": [
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "label_replace(label_replace(node_hwmon_temp_celsius{chip=~\"nvme.*\"}, \"drive\", \"Samsung 970 EVO\", \"chip\", \"nvme_nvme0\"), \"drive\", \"Sabrent Rocket\", \"chip\", \"nvme_nvme1\")",
-              "legendFormat": "{{drive}} {{sensor}}",
+              "expr": "max by (model, sensor) (max by (instance, chip, sensor) (node_hwmon_temp_celsius{chip=~\"nvme.*\"}) * on (instance, chip) group_left (model) topk by (instance, chip) (1, label_replace(node_disk_info{device=~\"nvme.*\"}, \"chip\", \"nvme_$1\", \"device\", \"(nvme[0-9]+)n1\")))",
+              "legendFormat": "{{model}} {{sensor}}",
               "refId": "A"
             }
           ],
@@ -265,8 +265,8 @@ data:
           "targets": [
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "(rate(node_disk_io_time_seconds_total[5m]) * 100) * on(instance, device) group_left(model) node_disk_info{model=~\"ST.*|WDC.*|Hitachi.*|HGST.*|TOSHIBA.*\"}",
-              "legendFormat": "{{device}} ({{model}})",
+              "expr": "max by (model) (max by (instance, device) (rate(node_disk_io_time_seconds_total[5m]) * 100) * on (instance, device) group_left (model) topk by (instance, device) (1, node_disk_info{model=~\"ST.*|WDC.*|Hitachi.*|HGST.*|TOSHIBA.*\"}))",
+              "legendFormat": "{{model}}",
               "refId": "A"
             }
           ],
@@ -298,33 +298,33 @@ data:
         {
           "type": "timeseries",
           "title": "CPU & Motherboard Temperatures",
-          "description": "Server (AMD k10temp) and Pi5 (SoC thermal zone) CPU temps, plus connected NCT6775 motherboard channels. Disconnected/phantom NCT6775 inputs are filtered out.",
+          "description": "CPU temperature (AMD k10temp) plus the motherboard sensors (NCT6795): CPU socket, motherboard and AUXTIN0. Inputs with nothing connected, and copies of the CPU temperature, are left out.",
           "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
           "id": 8,
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "node_hwmon_temp_celsius{chip=\"pci0000:00_0000:00:18_3\"}",
-              "legendFormat": "Server CPU",
+              "expr": "max(node_hwmon_temp_celsius{chip=\"pci0000:00_0000:00:18_3\"})",
+              "legendFormat": "CPU",
               "refId": "A"
             },
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "node_hwmon_temp_celsius{chip=\"thermal_thermal_zone0\", sensor=\"temp0\"}",
-              "legendFormat": "Pi5 CPU",
+              "expr": "max(node_hwmon_temp_celsius{chip=~\"platform_nct6775.*\", sensor=\"temp2\"})",
+              "legendFormat": "CPU socket",
               "refId": "B"
             },
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "node_hwmon_temp_celsius{chip=\"1000120000_pcie_1f000c8000_adc\"}",
-              "legendFormat": "Pi5 PCIe",
+              "expr": "max(node_hwmon_temp_celsius{chip=~\"platform_nct6775.*\", sensor=\"temp1\"})",
+              "legendFormat": "Motherboard",
               "refId": "C"
             },
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "node_hwmon_temp_celsius{chip=~\"platform_nct6775.*\", sensor=~\"temp2|temp3|temp7|temp13\"}",
-              "legendFormat": "Server mobo {{sensor}}",
+              "expr": "max(node_hwmon_temp_celsius{chip=~\"platform_nct6775.*\", sensor=\"temp3\"})",
+              "legendFormat": "Motherboard AUXTIN0",
               "refId": "D"
             }
           ],
@@ -359,7 +359,7 @@ data:
         {
           "type": "xychart",
           "title": "Fan Curves (duty vs control temperature, last 7d)",
-          "description": "Observed fan curves: each point is one 5-minute sample of a fan's PWM duty plotted against the temperature pankha controls on (highest visible sensor: k10temp Tctl, NVMe, connected NCT6793 channels; phantom inputs excluded). All fans use pankha's 'Optimal' profile, edited in the pankha UI.",
+          "description": "Observed fan curves: each point is one 5-minute sample of a fan's PWM duty plotted against the temperature pankha controls on (highest visible sensor: k10temp Tctl, NVMe, connected NCT6795 channels; phantom inputs excluded). All fans use pankha's 'Optimal' profile, edited in the pankha UI.",
           "gridPos": {"h": 12, "w": 12, "x": 0, "y": 29},
           "id": 11,
           "timeFrom": "7d",
@@ -374,7 +374,7 @@ data:
             },
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "label_replace(node_hwmon_pwm{chip=~\"platform_nct6775.*\"} / 2.55, \"fan\", \"Fan $1\", \"sensor\", \"pwm(\\\\d+)\")",
+              "expr": "max by (fan) (label_replace(node_hwmon_pwm{chip=~\"platform_nct6775.*\"} / 2.55, \"fan\", \"Fan $1\", \"sensor\", \"pwm(\\\\d+)\"))",
               "legendFormat": "{{fan}}",
               "refId": "B"
             }
@@ -416,7 +416,7 @@ data:
           "targets": [
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "label_replace(node_hwmon_pwm{chip=~\"platform_nct6775.*\"} / 2.55, \"fan\", \"Fan $1\", \"sensor\", \"pwm(\\\\d+)\")",
+              "expr": "max by (fan) (label_replace(node_hwmon_pwm{chip=~\"platform_nct6775.*\"} / 2.55, \"fan\", \"Fan $1\", \"sensor\", \"pwm(\\\\d+)\"))",
               "legendFormat": "{{fan}}",
               "refId": "A"
             }
@@ -437,14 +437,14 @@ data:
         {
           "type": "timeseries",
           "title": "Fan Speed (RPM)",
-          "description": "Fans 3-5 have no tachometer signal and always read 0 RPM.",
+          "description": "Fans 1, 4 and 5 give no speed signal (probably empty headers) and always read 0 RPM.",
           "gridPos": {"h": 6, "w": 12, "x": 12, "y": 35},
           "id": 13,
           "datasource": {"type": "prometheus", "uid": "prometheus"},
           "targets": [
             {
               "datasource": {"type": "prometheus", "uid": "prometheus"},
-              "expr": "label_replace(node_hwmon_fan_rpm{chip=~\"platform_nct6775.*\"}, \"fan\", \"Fan $1\", \"sensor\", \"fan(\\\\d+)\")",
+              "expr": "max by (fan) (label_replace(node_hwmon_fan_rpm{chip=~\"platform_nct6775.*\"}, \"fan\", \"Fan $1\", \"sensor\", \"fan(\\\\d+)\"))",
               "legendFormat": "{{fan}}",
               "refId": "A"
             }
@@ -1005,7 +1005,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "max by (device) (increase(smartctl_device_bytes_written[1d]))",
+              "expr": "max_over_time(max by (device) (smartctl_device_bytes_written)[1d:5m]) - min_over_time(max by (device) (smartctl_device_bytes_written)[1d:5m])",
               "refId": "A",
               "legendFormat": "{{device}}"
             }
