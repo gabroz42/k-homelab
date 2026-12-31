@@ -243,7 +243,7 @@ step_longhorn() {
   wait_for "Longhorn settings CRD" 120 kubectl -n longhorn-system get settings.longhorn.io deleting-confirmation-flag
   kubectl apply --server-side --force-conflicts -f bootstrap/longhorn/settings.yaml
 
-  local node_json patch entry name path tags have_disk1=0
+  local node_json patch entry name path tags def def_tags='["general"]' have_disk1=0
   node_json=$(kubectl -n longhorn-system get "nodes.longhorn.io/$PRIMARY_NODE" -o json)
   patch='{}'
   for entry in "${LONGHORN_EXTRA_DISKS[@]}"; do
@@ -253,23 +253,21 @@ step_longhorn() {
     patch=$(jq --arg n "$name" --arg p "$path" --arg t "$tags" \
       '.spec.disks[$n] = {path: $p, allowScheduling: true, evictionRequested: false, storageReserved: 0, diskType: "filesystem", tags: ($t | split(",") | map(select(length > 0)))}' <<<"$patch")
   done
+  def=$(jq -r '.spec.disks | to_entries[] | select(.value.path | startswith("/var/lib/longhorn")) | .key' <<<"$node_json" | head -1)
+  [ -n "$def" ] || die "no default Longhorn disk found to tag general"
   if [ "$have_disk1" -eq 0 ]; then
-    local def
-    def=$(jq -r '.spec.disks | to_entries[] | select(.value.path | startswith("/var/lib/longhorn")) | .key' <<<"$node_json" | head -1)
-    [ -n "$def" ] || die "no default Longhorn disk found to tag disk-1"
-    patch=$(jq --arg d "$def" --argjson cur "$(jq --arg d "$def" '.spec.disks[$d]' <<<"$node_json")" \
-      '.spec.disks[$d] = ($cur | .tags = ((.tags // []) + ["disk-1"] | unique))' <<<"$patch")
+    def_tags='["general","disk-1"]'
     info "no extra disk tagged disk-1: tagging the default disk ($def) for immich-library"
   fi
-  if [ "$patch" != '{}' ]; then
-    kubectl -n longhorn-system patch "nodes.longhorn.io/$PRIMARY_NODE" --type merge -p "$patch"
-  fi
+  patch=$(jq --arg d "$def" --argjson add "$def_tags" --argjson cur "$(jq --arg d "$def" '.spec.disks[$d]' <<<"$node_json")" \
+    '.spec.disks[$d] = ($cur | .tags = ((.tags // []) + $add | unique))' <<<"$patch")
+  kubectl -n longhorn-system patch "nodes.longhorn.io/$PRIMARY_NODE" --type merge -p "$patch"
 
   if [ "$(kubectl get pvc -A -o jsonpath='{.items[?(@.spec.storageClassName=="longhorn")].metadata.name}')" = "" ]; then
     kubectl -n longhorn-system get cm longhorn-storageclass -o json \
-      | jq '.data["storageclass.yaml"] |= sub("numberOfReplicas: \"[0-9]+\""; "numberOfReplicas: \"1\"")' \
+      | jq '.data["storageclass.yaml"] |= sub("numberOfReplicas: \"[0-9]+\""; "numberOfReplicas: \"1\"\n  diskSelector: \"general\"")' \
       | kubectl apply -f - >/dev/null
-    info "default longhorn StorageClass set to 1 replica"
+    info "default longhorn StorageClass set to 1 replica on disks tagged general"
   fi
 }
 

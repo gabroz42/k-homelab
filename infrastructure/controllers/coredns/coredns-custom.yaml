@@ -10,5 +10,11 @@ data:
         cache 300
         forward . ${ADGUARD_IP} 1.1.1.1
     }
+  local-domain.server: |
+    ${LOCAL_DOMAIN}:53 {
+        errors
+        cache 30
+        forward . ${ADGUARD_IP}
+    }
   authentik-lan.override: |
     rewrite name exact authentik.${PUBLIC_DOMAIN} traefik.kube-system.svc.cluster.local answer auto
